@@ -1,8 +1,9 @@
 <script setup lang="ts">
     import { Link, router } from '@inertiajs/vue3';
     import AppLayout from "@/pages/app/AppLayout.vue";
+    import Pagination from "@/components/Pagination.vue";
 
-    defineProps<{ menuGroups: any[] }>();
+    defineProps<{ menuGroups: { data: any[], links: any[] } }>();
 
     const deleteMenu = (id: number) => {
         if (confirm('Weet je zeker dat je dit gerecht wilt verwijderen?')) {
@@ -15,7 +16,7 @@
     <AppLayout>
         <div class="p-6 max-w-7xl mx-auto">
             <div class="flex justify-between items-center mb-6">
-                <h1 class="text-2xl font-bold text-[#0066FF]">Menu Beheer</h1>
+                <h1 class="text-2xl font-bold text-[#0066FF]">Menubeheer</h1>
                 <Link
                     href="/app/menu/create"
                     class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
@@ -36,7 +37,7 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr v-for="menu in menuGroups" :key="menu.id" class="border-b hover:bg-gray-50">
+                    <tr v-for="menu in menuGroups.data" :key="menu.id" class="border-b hover:bg-gray-50">
                         <td class="p-3">{{ menu.menunummer }}{{ menu.menu_toevoeging }}</td>
                         <td class="p-3 font-medium">{{ menu.naam }}</td>
                         <td class="p-3 text-sm text-gray-600">{{ menu.category?.name }}</td>
@@ -58,6 +59,10 @@
                     </tr>
                     </tbody>
                 </table>
+
+                <div class="p-4 border-t">
+                    <Pagination :links="menuGroups.links" />
+                </div>
             </div>
         </div>
     </AppLayout>

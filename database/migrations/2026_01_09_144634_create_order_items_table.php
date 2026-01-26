@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('order_id')->constrained('orders')->onDelete('cascade');
             $table->foreignId('menu_id')->constrained('menus');
             $table->integer('amount');
-            $table->decimal('price', 8, 2);
+            $table->decimal('price');
             $table->string('comment')->nullable();
             $table->timestamps();
         });

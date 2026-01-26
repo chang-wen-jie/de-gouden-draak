@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\CashDeskController;
+use App\Http\Controllers\DailySalesReportController;
+use App\Http\Controllers\HelpRequestController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\SalesController;
+use App\Http\Controllers\TakeawayController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +30,10 @@ Route::name('website.')->group(function () {
     Route::get('/menu', function () {
         return Inertia::render('website/Menu');
     })->name('menu');
+
+    Route::get('/takeaway', [TakeawayController::class, 'index'])->name('takeaway');
+    Route::post('/takeaway', [TakeawayController::class, 'store'])->name('takeaway.store');
+    Route::get('/takeaway/thanks/{order}', [TakeawayController::class, 'success'])->name('takeaway.success');
 });
 
 
@@ -35,11 +42,26 @@ Route::middleware(['auth'])->prefix('app')->group(function () {
     Route::get('/kassa', [CashDeskController::class, 'index'])->name('cashdesk.index');
     Route::post('/kassa/pay', [CashDeskController::class, 'store'])->name('cashdesk.store');
 
-    Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
+    Route::get('/help-requests', function () {
+        return Inertia::render('app/HelpRequests');
+    })->name('app.help-requests');
 
-    Route::resource('/menu', MenuController::class)
-        ->names('app.menu');
+    Route::middleware('admin')->group(function () {
+        Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
+        Route::resource('/menu', MenuController::class)->names('app.menu');
+
+        Route::get('/reports', [DailySalesReportController::class, 'index'])->name('daily-sales-reports.index');
+        Route::get('/reports/{report}/download', [DailySalesReportController::class, 'download'])->name('daily-sales-reports.download');
+    });
 });
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/help/open-requests', [HelpRequestController::class, 'index']);
+    Route::post('/help/resolve/{helpRequest}', [HelpRequestController::class, 'resolve']);
+    Route::post('/help/cancel', [HelpRequestController::class, 'cancel']);
+});
+
+Route::post('/help/request', [HelpRequestController::class, 'store']);
 
 Route::post('/logout', function (Request $request) {
     Auth::guard('web')->logout();

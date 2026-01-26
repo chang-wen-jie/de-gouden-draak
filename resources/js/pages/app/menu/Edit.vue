@@ -27,7 +27,7 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block font-bold mb-1">Nummer</label>
-                        <input v-model="form.menunummer" type="text" class="w-full border p-2 rounded" required />
+                        <input v-model="form.menunummer" type="number" class="w-full border p-2 rounded" required />
                     </div>
                     <div>
                         <label class="block font-bold mb-1">Toevoeging</label>

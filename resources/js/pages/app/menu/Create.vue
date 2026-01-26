@@ -28,7 +28,7 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block font-bold mb-1">Nummer</label>
-                        <input v-model="form.menunummer" type="text" class="w-full border p-2 rounded" required />
+                        <input v-model="form.menunummer" type="number" class="w-full border p-2 rounded" required />
                         <div v-if="form.errors.menunummer" class="text-red-500 text-sm">{{ form.errors.menunummer }}</div>
                     </div>
                     <div>
@@ -46,7 +46,7 @@
                 <div>
                     <label class="block font-bold mb-1">Categorie</label>
                     <select v-model="form.category_id" class="w-full border p-2 rounded" required>
-                        <option disabled value="">Kies een categorie...</option>
+                        <option disabled value="">Selecteer een categorie...</option>
                         <option v-for="cat in categories" :key="cat.id" :value="cat.id">
                             {{ cat.name }}
                         </option>

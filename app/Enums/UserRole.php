@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Enums;
+
+enum UserRole: string
+{
+    case EMPLOYEE = 'employee';
+    case ADMIN = 'admin';
+
+    public function label(): string
+    {
+        return match($this) {
+            self::EMPLOYEE => 'Employee',
+            self::ADMIN => 'Admin',
+        };
+    }
+}

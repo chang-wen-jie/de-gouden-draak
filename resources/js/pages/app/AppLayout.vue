@@ -6,12 +6,23 @@
     const currentRoute = computed(() => page.url);
 
     const isLoggedIn = computed(() => !!page.props.auth?.user);
+    const user = computed(() => page.props.auth.user);
 
-    const navItems = [
-        { label: 'Kassa', href: '/app/kassa' },
-        { label: 'Gerechten', href: '/app/menu' },
-        { label: 'Verkoop Overzicht', href: '/app/sales' },
-    ];
+    const navItems = computed(() => {
+        const items = [
+            { label: 'Kassa', href: '/app/kassa' },
+        ];
+
+        if (user.value?.is_admin) {
+            items.push(
+                { label: 'Sales', href: '/app/sales' },
+                { label: 'Menu', href: '/app/menu' },
+                { label: 'Reports', href: '/app/reports' },
+            );
+        }
+
+        return items;
+    });
 
     const buttonClasses = "w-[180px] py-[5px] text-center rounded-[10px] text-lg font-bold border transition duration-150 block mx-auto md:mx-0";
     const activeClass = "bg-[#0066FF] text-white border-[#0066FF]";
@@ -36,6 +47,14 @@
                 </Link>
 
                 <Link
+                    href="/app/help-requests"
+                    :class="[buttonClasses, inactiveClass]"
+                >
+                    <span class="text-xl mr-3">🛎️</span>
+                    <span>Bediening</span>
+                </Link>
+
+                <Link
                     href="/logout"
                     method="post"
                     as="button"
@@ -43,7 +62,6 @@
                 >
                     Log Uit
                 </Link>
-
             </nav>
         </header>
 

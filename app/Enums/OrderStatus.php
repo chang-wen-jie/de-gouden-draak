@@ -4,16 +4,14 @@ namespace App\Enums;
 
 enum OrderStatus: string
 {
-    case OPEN = 'open';
+    case UNPAID = 'unpaid';
     case PAID = 'paid';
-    case PREPARED = 'prepared';
 
     public function label(): string
     {
         return match($this) {
-            self::OPEN => 'Free',
+            self::UNPAID => 'Unpaid',
             self::PAID => 'Paid',
-            self::PREPARED => 'Prepared',
         };
     }
 }

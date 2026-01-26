@@ -21,8 +21,17 @@ class CashDeskController extends Controller
             ->get()
             ->groupBy('category.name');
 
+        $frequentComments = (new OrderItem())
+            ->getFrequentComments(OrderItem::query())
+            ->limit(8)
+            ->pluck('comment');
+
+        $assignedTableId = auth()->user()->table_id;
+
         return Inertia::render('app/CashDesk', [
-            'menuGroups' => $menuGroups
+            'menuGroups' => $menuGroups,
+            'frequentComments' => $frequentComments,
+            'tableId' => $assignedTableId,
         ]);
     }
 
@@ -32,12 +41,14 @@ class CashDeskController extends Controller
             'order' => 'required|array',
             'order.*.id' => 'required|exists:menus,id',
             'order.*.amount' => 'required|integer|min:1',
+            'order.*.comment' => 'nullable|string|max:255',
         ]);
 
         DB::transaction(function () use ($request) {
+            $tableId = auth()->user()->table_id;
 
             $order = Order::create([
-                'table_id' => null,
+                'table_id' => $tableId,
                 'status' => OrderStatus::PAID,
                 'total_price' => 0,
             ]);
@@ -52,7 +63,7 @@ class CashDeskController extends Controller
                     'menu_id' => $menuItem->id,
                     'amount' => $item['amount'],
                     'price' => $menuItem->price,
-                    'comment' => null,
+                    'comment' => $item['comment'] ?? null,
                 ]);
 
                 $totalPrice += ($menuItem->price * $item['amount']);
