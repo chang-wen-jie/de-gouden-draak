@@ -56,12 +56,12 @@ Route::middleware(['auth'])->prefix('app')->group(function () {
 });
 
 Route::middleware(['auth'])->group(function () {
+    Route::post('/help/request', [HelpRequestController::class, 'store']);
+    Route::post('/help/cancel', [HelpRequestController::class, 'cancel']);
     Route::get('/help/open-requests', [HelpRequestController::class, 'index']);
     Route::post('/help/resolve/{helpRequest}', [HelpRequestController::class, 'resolve']);
-    Route::post('/help/cancel', [HelpRequestController::class, 'cancel']);
 });
 
-Route::post('/help/request', [HelpRequestController::class, 'store']);
 
 Route::post('/logout', function (Request $request) {
     Auth::guard('web')->logout();

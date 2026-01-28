@@ -18,7 +18,7 @@
     const fetchCocktails = async () => {
         loading.value = true;
         try {
-            let url = '';
+            let url: string;
 
             if (searchQuery.value.length > 0) {
                 url = `https://www.thecocktaildb.com/api/json/v1/1/search.php?s=${searchQuery.value}`;
@@ -36,19 +36,15 @@
         }
     };
 
-    // 2. Watchers to trigger fetch on changes
     watch(searchQuery, () => {
-        // Simple debounce could be added here
         fetchCocktails();
     });
 
     watch(filterType, () => {
-        // Clear search when switching filters to avoid confusion
         searchQuery.value = '';
         fetchCocktails();
     });
 
-    // Initial fetch when component opens
     onMounted(() => {
         fetchCocktails();
     });

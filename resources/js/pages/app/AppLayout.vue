@@ -50,7 +50,6 @@
                     href="/app/help-requests"
                     :class="[buttonClasses, inactiveClass]"
                 >
-                    <span class="text-xl mr-3">🛎️</span>
                     <span>Bediening</span>
                 </Link>
 

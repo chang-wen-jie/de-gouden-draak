@@ -52,11 +52,10 @@
 
     const toggleFavorite = (id: number) => {
         if (favorites.value.includes(id)) {
-            favorites.value = favorites.value.filter(favId => favId !== id);
+            favorites.value = favorites.value.filter(favId => favId !== id); // Filter huidige favoriet uit lijst
         } else {
             favorites.value.push(id);
         }
-        // Save to storage
         localStorage.setItem('menu_favorites', JSON.stringify(favorites.value));
     };
 
@@ -103,7 +102,7 @@
                 }
                 otherItems.sort((a, b) => a.menunummer - b.menunummer);
 
-                result[category] = [...favItems, ...otherItems]; // Favorieten en dan de rest in array stoppen
+                result[category] = [...favItems, ...otherItems]; // Favorieten vóór rest toevoegen
             }
         }
 
