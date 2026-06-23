@@ -11,6 +11,7 @@ interface Menu {
 
 interface Sale {
     id: number;
+    order_id: number;
     amount: number;
     sale_date: string;
     menu: Menu;
@@ -34,7 +35,7 @@ const dateForm = ref({
 });
 
 const fetchOverview = () => {
-    router.get(('/sales'), {
+    router.get(('/app/sales'), {
         start_date: dateForm.value.start_date,
         end_date: dateForm.value.end_date
     }, { preserveState: true, replace: true });

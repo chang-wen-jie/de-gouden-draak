@@ -32,9 +32,6 @@
     const searchQuery = ref('');
     const selectedCategory = ref('');
 
-    const favorites = ref<number[]>([]);
-    const favoritesSortMode = ref<'numeric' | 'alpha'>('numeric');
-
     const toggleHelp = async () => {
         try {
             if (!helpActive.value) {
@@ -48,15 +45,6 @@
             console.error("Failed to toggle help", error);
             helpActive.value = !helpActive.value;
         }
-    };
-
-    const toggleFavorite = (id: number) => {
-        if (favorites.value.includes(id)) {
-            favorites.value = favorites.value.filter(favId => favId !== id); // Filter huidige favoriet uit lijst
-        } else {
-            favorites.value.push(id);
-        }
-        localStorage.setItem('menu_favorites', JSON.stringify(favorites.value));
     };
 
     const checkHelpStatus = async () => {
@@ -92,17 +80,7 @@
             });
 
             if (matchingItems.length > 0) {
-                const favItems = matchingItems.filter(item => favorites.value.includes(item.id));
-                const otherItems = matchingItems.filter(item => !favorites.value.includes(item.id));
-
-                if (favoritesSortMode.value === 'alpha') {
-                    favItems.sort((a, b) => a.naam.localeCompare(b.naam));
-                } else {
-                    favItems.sort((a, b) => a.menunummer - b.menunummer);
-                }
-                otherItems.sort((a, b) => a.menunummer - b.menunummer);
-
-                result[category] = [...favItems, ...otherItems]; // Favorieten vóór rest toevoegen
+                result[category] = matchingItems;
             }
         }
 
@@ -170,19 +148,12 @@
         form.post('/app/kassa/pay', {
             onSuccess: () => {
                 order.value = {};
-                favorites.value = [];
-                localStorage.removeItem('menu_favorites');
                 showCocktailPopup.value = true;
             },
         });
     };
 
     onMounted(() => {
-        const stored = localStorage.getItem('menu_favorites');
-        if (stored) {
-            favorites.value = JSON.parse(stored);
-        }
-
         checkHelpStatus();
         helpPollInterval = setInterval(checkHelpStatus, 5000); // Check every 5 seconds
     });
@@ -220,33 +191,6 @@
                     </select>
                 </div>
 
-                <div v-if="favorites.length > 0" class="mb-4 flex items-center justify-between bg-yellow-50 p-2 rounded border border-yellow-200 shadow-sm mx-1">
-                    <div class="flex items-center gap-2">
-                        <span class="text-sm font-bold text-yellow-800">
-                            Sorteer favorieten
-                        </span>
-                    </div>
-
-                    <div class="flex items-center text-xs">
-                        <div class="flex rounded shadow-sm">
-                            <button
-                                @click="favoritesSortMode = 'numeric'"
-                                class="px-3 py-1 rounded-l border border-yellow-400"
-                                :class="favoritesSortMode === 'numeric' ? 'bg-yellow-400 text-white font-bold' : 'bg-white text-yellow-600 hover:bg-yellow-100'"
-                            >
-                                1-2
-                            </button>
-                            <button
-                                @click="favoritesSortMode = 'alpha'"
-                                class="px-3 py-1 rounded-r border border-l-0 border-yellow-400"
-                                :class="favoritesSortMode === 'alpha' ? 'bg-yellow-400 text-white font-bold' : 'bg-white text-yellow-600 hover:bg-yellow-100'"
-                            >
-                                A-Z
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
                 <div class="overflow-y-auto h-full pr-2">
                     <div
                         v-for="(items, category) in filteredMenuItems"
@@ -262,22 +206,7 @@
                             <tr
                                 v-for="item in items"
                                 :key="item.id"
-                                :class="{
-                                    'bg-yellow-50': favorites.includes(item.id),
-                                    'hover:bg-[#DEEBF7]': !favorites.includes(item.id)
-                                }"
                             >
-                                <td class="p-2 w-[5%]">
-                                    <button @click.stop="toggleFavorite(item.id)" class="focus:outline-none">
-                                        <svg v-if="favorites.includes(item.id)" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
-                                        </svg>
-                                        <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-300 hover:text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                                        </svg>
-                                    </button>
-                                </td>
-
                                 <td class="p-2 font-bold w-[10%] align-top">
                                     {{ item.menunummer }}{{ item.menu_toevoeging }}.
                                 </td>
